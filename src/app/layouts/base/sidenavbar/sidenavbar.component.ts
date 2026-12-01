@@ -18,6 +18,8 @@ export class SidenavbarComponent {
     { name: 'Requests', routePath: 'requests-list', visible: true },
     { name: 'Extra Work Requests', routePath: 'extra-work-requests', visible: true },
     { name: 'Extra Dirty Rooms', routePath: 'extra-dirty-rooms', visible: true },
+    { name: 'Form Configurator', routePath: 'form-configurator', visible: true },
+    { name: 'Shift Log Entry', routePath: 'shift-log-entry', visible: true },
   ];
   isShow: boolean =  false;
   isTeamLeaderUser!: boolean;
@@ -27,6 +29,10 @@ export class SidenavbarComponent {
   ngOnInit(): void {
     const session = JSON.parse(localStorage.getItem('scandic_eden_session') || '{}');
     this.isTeamLeaderUser = (session.role || session.userRole) === 'TeamLeader';
+    const formConfigMenu = this.menuArray.find(m => m.routePath === 'form-configurator' && m.routePath === 'shift-log-entry');
+    if (formConfigMenu) {
+      formConfigMenu.visible = this.isTeamLeaderUser;
+    }
   }
 
   onMenuClick(menu: any): void {

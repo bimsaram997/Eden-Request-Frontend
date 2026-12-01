@@ -1,0 +1,203 @@
+<div class="shift-log-container" [formGroup]="logForm">
+    <!-- Top Header Banner -->
+    <div class="log-header">
+        <div class="title-section">
+            <h2>Housekeeping Daily Shift Log</h2>
+            <p class="hotel-name" *ngIf="activeConfig">{{ activeConfig.configName }}</p>
+        </div>
+
+        <!-- Date Picker Control -->
+        <div class="header-controls">
+            <mat-form-field appearance="outline" class="date-field">
+                <mat-label>Shift Date</mat-label>
+                <input matInput [matDatepicker]="picker" formControlName="shiftDate">
+                <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+                <mat-datepicker #picker></mat-datepicker>
+            </mat-form-field>
+
+            <button mat-raised-button color="primary" class="save-btn" (click)="saveShiftLog()"
+                [disabled]="isSaving || logForm.invalid">
+                <mat-icon>check_circle</mat-icon>
+                <span>{{ isSaving ? 'Saving Log...' : 'Submit Log' }}</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="isLoading" class="loading-state">
+        <mat-spinner diameter="40"></mat-spinner>
+        <p>Loading layout and configuration...</p>
+    </div>
+
+    <div *ngIf="!isLoading && activeConfig" class="log-content">
+
+        <!-- 1. Dynamic Housekeeping Table -->
+        <div class="table-responsive mat-elevation-z2">
+            <table class="shift-table">
+                <thead>
+                    <tr class="table-header-row">
+                        <th class="col-housekeeper">Housekeeper</th>
+
+                        <!-- Dynamic Room Columns from Master Catalog Config -->
+                        <th *ngFor="let col of activeConfig.roomColumns" class="col-room">
+                            <div class="header-cell-content">
+                                <span class="col-title">{{ col.label }}</span>
+                                <span class="col-subtitle">{{ col.multiplierHours }} = {{ col.minutesLabel }}</span>
+                            </div>
+                        </th>
+
+                        <!-- Conditional System Metric Columns -->
+                        <th *ngIf="activeConfig.showGivenTime" class="col-metric highlight">Given time</th>
+                        <th *ngIf="activeConfig.showStartEndTimes" class="col-time">Start time</th>
+                        <th *ngIf="activeConfig.showStartEndTimes" class="col-time">End time</th>
+                        <th *ngIf="activeConfig.showTimeUsedActual" class="col-metric">Actual Time</th>
+                        <th *ngIf="activeConfig.showDifferenceHours" class="col-metric">Diff (+/-)</th>
+                        <th *ngIf="activeConfig.showBreakToggle" class="col-break">Break</th>
+                        <th class="col-total highlight">Total</th>
+
+                        <!-- Row Action Header -->
+                        <th class="col-actions"></th>
+                    </tr>
+                </thead>
+
+                <tbody formArrayName="housekeeperRows">
+                    <tr *ngFor="let rowGroup of housekeeperRows.controls; let i = index" [formGroupName]="i"
+                        class="table-data-row">
+
+                        <!-- Housekeeper Name Input -->
+                        <td class="col-housekeeper">
+                            <mat-form-field appearance="outline" class="dense-field width-100">
+                                <input matInput formControlName="housekeeperName" placeholder="Name" />
+                            </mat-form-field>
+                        </td>
+
+                        <!-- Dynamic Room/Task Quantity Inputs -->
+                        <td *ngFor="let col of activeConfig.roomColumns" class="col-room">
+                            <mat-form-field appearance="outline" class="dense-field number-field">
+                                <input matInput type="number" min="0" [formControlName]="col.columnKey"
+                                    (input)="recalculateRowMetrics(i)" />
+                            </mat-form-field>
+                        </td>
+
+                        <!-- Given Time (Auto-calculated Real-time Metric) -->
+                        <td *ngIf="activeConfig?.showGivenTime" class="col-time highlight">
+                            <mat-form-field appearance="outline" class="number-field">
+                                <input matInput type="number" step="0.01" min="0" formControlName="givenTime"
+                                    (input)="recalculateRowMetrics(i)" />
+                            </mat-form-field>
+                        </td>
+                        <!-- Start & End Time Inputs -->
+                        <td *ngIf="activeConfig.showStartEndTimes" class="col-time">
+                            <input type="time" class="time-input" formControlName="startTime"
+                                (change)="recalculateRowMetrics(i)" />
+                        </td>
+                        <td *ngIf="activeConfig.showStartEndTimes" class="col-time">
+                            <input type="time" class="time-input" formControlName="endTime"
+                                (change)="recalculateRowMetrics(i)" />
+                        </td>
+
+                        <!-- Actual Time Used -->
+                        <td *ngIf="activeConfig.showTimeUsedActual" class="col-metric calculated-cell">
+                            {{ rowGroup.get('actualTime')?.value | number:'1.2-2' }}
+                        </td>
+
+                        <!-- Difference Hours -->
+                        <td *ngIf="activeConfig.showDifferenceHours" class="col-metric calculated-cell"
+                            [class.text-danger]="(rowGroup.get('differenceHours')?.value || 0) < 0"
+                            [class.text-success]="(rowGroup.get('differenceHours')?.value || 0) > 0">
+                            {{ rowGroup.get('differenceHours')?.value | number:'1.2-2' }}
+                        </td>
+
+                        <!-- Break Completed Checkbox -->
+                        <td *ngIf="activeConfig.showBreakToggle" class="col-break text-center">
+                            <mat-checkbox formControlName="breakCompleted" color="primary"></mat-checkbox>
+                        </td>
+
+                        <!-- Total Calculated Shift Duration -->
+                        <td class="col-total highlight calculated-cell">
+                            {{ rowGroup.get('totalHours')?.value | number:'1.2-2' }}h
+                        </td>
+
+                        <!-- Row Delete Action -->
+                        <td class="col-actions">
+                            <button mat-icon-button color="warn" type="button" (click)="removeHousekeeperRow(i)"
+                                [disabled]="housekeeperRows.length === 1" matTooltip="Remove Row">
+                                <mat-icon>delete_outline</mat-icon>
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Add New Housekeeper Row Control -->
+            <div class="table-footer-actions">
+                <button mat-stroked-button color="primary" type="button" (click)="addHousekeeperRow()">
+                    <mat-icon>add</mat-icon>
+                    <span>Add Housekeeper</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 2. Conditional Operational Notes Sections (Bottom Layout) -->
+        <div class="operational-notes-grid">
+
+            <!-- Housekeeper Extra Works Section -->
+            <mat-card *ngIf="activeConfig.enableHousekeeperExtraWorks" class="note-card" appearance="outlined">
+                <mat-card-header>
+                    <mat-card-title>Housekeeper's Extra Works</mat-card-title>
+                </mat-card-header>
+                <mat-card-content>
+                    <mat-form-field appearance="outline" class="width-100">
+                        <textarea matInput rows="3" formControlName="housekeeperExtraWorks"
+                            placeholder="e.g., 3rd floor corridor cleaning, extra dirty rooms: 324, 207">
+            </textarea>
+                    </mat-form-field>
+                </mat-card-content>
+            </mat-card>
+
+            <!-- Team Leader Extra Works Section -->
+            <mat-card *ngIf="activeConfig.enableTeamLeaderExtraWorks" class="note-card" appearance="outlined">
+                <mat-card-header>
+                    <mat-card-title>Team Leader Extra Works</mat-card-title>
+                </mat-card-header>
+                <mat-card-content>
+                    <mat-form-field appearance="outline" class="width-100">
+                        <textarea matInput rows="3" formControlName="teamLeaderExtraWorks"
+                            placeholder="e.g., Pet stuff for: 127, 106; Baby bed for: 320">
+            </textarea>
+                    </mat-form-field>
+                </mat-card-content>
+            </mat-card>
+
+            <!-- Safety Issues Section -->
+            <mat-card *ngIf="activeConfig.enableSafetyIssues" class="note-card danger-card" appearance="outlined">
+                <mat-card-header>
+                    <mat-card-title>Safety Issues</mat-card-title>
+                </mat-card-header>
+                <mat-card-content>
+                    <mat-form-field appearance="outline" class="width-100">
+                        <textarea matInput rows="3" formControlName="safetyIssues"
+                            placeholder="Report any hazards, broken equipment, or injury risks...">
+            </textarea>
+                    </mat-form-field>
+                </mat-card-content>
+            </mat-card>
+
+            <!-- Supervisor Panel (Emäntä) Section -->
+            <mat-card *ngIf="activeConfig.enableSupervisorPanel" class="note-card supervisor-card"
+                appearance="outlined">
+                <mat-card-header>
+                    <mat-card-title>Supervisor Panel (Emäntä)</mat-card-title>
+                </mat-card-header>
+                <mat-card-content>
+                    <mat-form-field appearance="outline" class="width-100">
+                        <textarea matInput rows="3" formControlName="supervisorNotes"
+                            placeholder="Supervisor audit notes, shift handovers, or sign-offs...">
+            </textarea>
+                    </mat-form-field>
+                </mat-card-content>
+            </mat-card>
+
+        </div>
+    </div>
+</div>
