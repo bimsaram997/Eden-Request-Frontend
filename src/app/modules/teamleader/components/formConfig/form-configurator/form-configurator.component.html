@@ -1,0 +1,239 @@
+<div class="configurator-container" [formGroup]="configForm">
+  <!-- Header -->
+  <header class="config-header">
+  <div>
+    <h1>Form Layout Configurator</h1>
+    <p>Customize daily housekeeping log sheets and column multipliers for your hotel.</p>
+  </div>
+
+  <div class="header-actions">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="select-wrapper">
+      <mat-label>Select Hotel</mat-label>
+      <mat-select 
+        formControlName="selectedHotelId"
+        (selectionChange)="onHotelChange($event)"
+        [disabled]="isLoading || isSaving">
+        <mat-option *ngFor="let hotel of hotels" [value]="hotel.id">
+          {{ hotel.name }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <button 
+      mat-raised-button 
+      color="primary" 
+      class="btn-primary" 
+      (click)="saveConfiguration()" 
+      [disabled]="isSaving || isLoading || configForm.invalid || roomColumnsArray.length < 3">
+      <mat-spinner *ngIf="isSaving" diameter="20" class="button-spinner"></mat-spinner>
+      <span>{{ isSaving ? 'Saving...' : 'Save Configuration' }}</span>
+    </button>
+  </div>
+</header>
+
+  <!-- Notification Banner -->
+  <div *ngIf="successMessage" class="alert alert-success">
+    {{ successMessage }}
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-spinner">
+    <mat-spinner diameter="40" class="spinner"></mat-spinner>
+    <p>Loading layout configuration...</p>
+  </div>
+
+  <div *ngIf="!isLoading" class="config-grid">
+    <!-- Left Column: Master Catalog Selection & Toggles -->
+    <mat-card class="card catalog-card">
+      <mat-card-header>
+        <mat-card-title><h2>1. Select Form Features</h2></mat-card-title>
+      </mat-card-header>
+      
+      <mat-card-content>
+        <div style="margin-bottom: 1rem;">
+      <mat-form-field appearance="outline" style="width: 100%;">
+        <mat-label>Config Name</mat-label>
+        <input 
+          matInput 
+          type="text" 
+          formControlName="configName" 
+          placeholder="e.g. Daily Housekeeping Log" />
+        <mat-error *ngIf="configForm.get('configName')?.invalid">Config name is required</mat-error>
+      </mat-form-field>
+    </div>
+        <!-- Operational Section Toggles -->
+        <section class="toggle-group">
+          <h3>Operational Sections</h3>
+          <div class="toggle-item">
+            <mat-checkbox formControlName="enableOverheadTasks">
+              Enable Overhead / Public Area Grid
+            </mat-checkbox>
+          </div>
+          <div class="toggle-item">
+            <mat-checkbox formControlName="enableHousekeeperExtraWorks">
+              Enable Housekeeper Extra Works Notes
+            </mat-checkbox>
+          </div>
+          <div class="toggle-item">
+            <mat-checkbox formControlName="enableTeamLeaderExtraWorks">
+              Enable Team Leader Extra Works Notes
+            </mat-checkbox>
+          </div>
+          <div class="toggle-item">
+            <mat-checkbox formControlName="enableSupervisorPanel">
+              Enable Supervisor Panel (Emäntä)
+            </mat-checkbox>
+          </div>
+          <div class="toggle-item">
+            <mat-checkbox formControlName="enableSafetyIssues">
+              Enable Safety Issues Block
+            </mat-checkbox>
+          </div>
+        </section>
+
+        <!-- Time Metric Column Toggles -->
+        <section class="toggle-group">
+          <h3>Time Metric Columns</h3>
+          <div class="toggle-item">
+            <mat-checkbox formControlName="showStartEndTimes">
+              Start & End Time Columns
+            </mat-checkbox>
+          </div>
+          <div class="toggle-item">
+            <mat-checkbox formControlName="showExtraWorkHours">
+              Extra Work (Hours) Column
+            </mat-checkbox>
+          </div>
+          <div class="toggle-item">
+            <mat-checkbox formControlName="showTimeUsedActual">
+              Time Used (Actual) Column
+            </mat-checkbox>
+          </div>
+          <div class="toggle-item">
+            <mat-checkbox formControlName="showDifferenceHours">
+              Time Difference (+ / -) Column
+            </mat-checkbox>
+          </div>
+          <div class="toggle-item">
+            <mat-checkbox formControlName="showBreakToggle">
+              Break Completed Checkbox Column
+            </mat-checkbox>
+          </div>
+          <div class="toggle-item">
+            <mat-checkbox formControlName="showGivenTime">
+              Given Time Column (Auto-calculated)
+            </mat-checkbox>
+          </div>
+        </section>
+
+        <!-- Master Catalog Room Selector -->
+        <section class="master-picker">
+          <h3>Room & Task Catalog Selection</h3>
+          <p class="subtext">Click to add/remove columns from your daily log layout.</p>
+          
+          <mat-chip-listbox class="chip-container" multiple>
+            <mat-chip-option 
+              *ngFor="let master of masterCatalog" 
+              class="chip-button"
+              [selected]="isMasterSelected(master.id)"
+              (click)="toggleMasterColumn(master)">
+              <mat-icon matChipAvatar>{{ isMasterSelected(master.id) ? 'check' : 'add' }}</mat-icon>
+              <span>{{ master.defaultLabel }}</span>
+              <span class="chip-category">({{ master.category }})</span>
+            </mat-chip-option>
+          </mat-chip-listbox>
+        </section>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Right Column: FormArray of Active Room Columns -->
+    <mat-card class="card active-columns-card">
+      <mat-card-header>
+        <mat-card-title><h2>2. Active Form Columns ({{ roomColumnsArray.length }})</h2></mat-card-title>
+        <mat-card-subtitle><p class="subtext">Adjust column titles, multipliers, and order.</p></mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content>
+        <div *ngIf="roomColumnsArray.length === 0" class="empty-state">
+          <p>No room or task columns selected. Pick columns from the catalog on the left to build your table.</p>
+        </div>
+
+        <div formArrayName="roomColumns" class="column-list">
+          <div 
+            *ngFor="let colGroup of roomColumnsArray.controls; let i = index" 
+            [formGroupName]="i" 
+            class="column-item">
+            
+            <div class="column-drag-handle">
+              <span>#{{ colGroup.get('displayOrder')?.value }}</span>
+            </div>
+
+            <div class="column-fields">
+              <mat-form-field appearance="outline" subscriptSizing="dynamic" class="field-group">
+                <mat-label>Column Title</mat-label>
+                <input matInput type="text" formControlName="label" placeholder="Label" />
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" subscriptSizing="dynamic" class="field-group short">
+                <mat-label>Hours</mat-label>
+                <input 
+                  matInput
+                  type="number" 
+                  step="0.01" 
+                  formControlName="multiplierHours" 
+                  (input)="onHoursInputChange(i)" />
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" subscriptSizing="dynamic" class="field-group short">
+                <mat-label>Minutes Display</mat-label>
+                <input matInput type="text" formControlName="minutesLabel" placeholder="e.g. 18min" />
+              </mat-form-field>
+
+             <div class="badge-group">
+  <mat-chip-set>
+    <mat-chip *ngIf="colGroup.get('category')?.value" class="badge">
+      {{ colGroup.get('category')?.value }}
+    </mat-chip>
+
+    <mat-chip *ngIf="colGroup.get('inputType')?.value" class="badge badge-subtle">
+      {{ colGroup.get('inputType')?.value }}
+    </mat-chip>
+  </mat-chip-set>
+</div>
+            </div>
+
+            <div class="column-actions">
+              <button 
+                mat-icon-button 
+                type="button" 
+                class="btn-icon" 
+                (click)="moveColumn(i, 'up')" 
+                [disabled]="i === 0" 
+                title="Move Up">
+                <mat-icon>arrow_upward</mat-icon>
+              </button>
+              <button 
+                mat-icon-button 
+                type="button" 
+                class="btn-icon" 
+                (click)="moveColumn(i, 'down')" 
+                [disabled]="i === roomColumnsArray.length - 1" 
+                title="Move Down">
+                <mat-icon>arrow_downward</mat-icon>
+              </button>
+              <button 
+                mat-icon-button 
+                type="button" 
+                class="btn-icon btn-danger" 
+                color="warn"
+                (click)="removeColumn(i)" 
+                title="Remove Column">
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

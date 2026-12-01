@@ -1,0 +1,274 @@
+/* Layout & Page Structure */
+.configurator-container {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 1.5rem;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: #1f2937;
+  background-color: #f9fafb;
+  min-height: 100vh;
+}
+
+/* Header Section Alignment Lock */
+.config-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start !important; /* Locks title to top edge so right side height changes cannot push/pull it */
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+.config-header h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin: 0;
+  color: #111827;
+  line-height: 1.2;
+}
+
+.config-header p {
+  margin: 0.25rem 0 0 0;
+  color: #6b7280;
+  font-size: 0.95rem;
+}
+
+/* Header Controls & Actions */
+.header-actions {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.field-wrapper,
+.select-wrapper {
+  min-width: 220px;
+}
+
+/* Lock Form Field & Button Heights to Stop Dynamic Resizing on Focus */
+.header-actions mat-form-field {
+  margin-bottom: 0 !important;
+}
+
+.header-actions ::ng-deep .mat-mdc-text-field-wrapper {
+  height: 48px !important;
+}
+
+.header-actions ::ng-deep .mat-mdc-form-field-flex {
+  height: 48px !important;
+  align-items: center !important;
+}
+
+.header-actions ::ng-deep .mat-mdc-form-field-subscript-wrapper {
+  display: none !important; /* Completely strip subscript wrapper height in header */
+}
+
+.header-actions ::ng-deep .mat-mdc-form-field-bottom-align::before {
+  display: none !important;
+}
+
+.header-actions .btn-primary {
+  height: 48px !important; /* Match form field height for pixel-perfect line-up */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Grid & Cards */
+.config-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 1.5rem;
+}
+
+.card {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 0.5rem;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.card h2 {
+  font-size: 1.25rem;
+  margin-top: 0;
+  margin-bottom: 0.5rem;
+  color: #111827;
+}
+
+.subtext {
+  color: #6b7280;
+  font-size: 0.875rem;
+  margin-bottom: 1rem;
+}
+
+/* Toggles & Checkboxes */
+.toggle-group {
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.toggle-group h3 {
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #4b5563;
+  margin-bottom: 0.75rem;
+}
+
+.toggle-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.25rem;
+}
+
+/* Chip Picker */
+.chip-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chip-button {
+  font-size: 0.875rem;
+}
+
+.chip-category {
+  font-size: 0.75rem;
+  opacity: 0.75;
+  margin-left: 0.25rem;
+}
+
+/* Active Column List */
+.column-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.column-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #f9fafb;
+}
+
+.column-drag-handle {
+  font-weight: 700;
+  color: #9ca3af;
+  font-size: 0.85rem;
+  min-width: 24px;
+}
+
+.column-fields {
+  display: flex;
+  flex: 1;
+  gap: 0.75rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.field-group {
+  flex: 1;
+  min-width: 120px;
+}
+
+.field-group.short {
+  flex: 0.5;
+  min-width: 75px;
+}
+
+/* Compact Badges Alignment */
+.badge-group {
+  display: flex;
+  align-items: center;
+}
+
+.badge-group ::ng-deep .mat-mdc-chip-set .mat-mdc-chip {
+  min-height: 28px !important;
+  height: 28px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+.badge {
+  --mdc-chip-elevated-container-color: #e0e7ff;
+  --mdc-chip-label-text-color: #3730a3;
+  font-size: 0.75rem !important;
+  font-weight: 600;
+}
+
+.badge-subtle {
+  --mdc-chip-elevated-container-color: #f3f4f6;
+  --mdc-chip-label-text-color: #4b5563;
+}
+
+/* Column Action Buttons */
+.column-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+.btn-icon {
+  width: 36px;
+  height: 36px;
+}
+
+.btn-danger {
+  color: #dc2626 !important;
+}
+
+/* Alerts & Spinners */
+.alert-success {
+  background-color: #dcfce7;
+  color: #166534;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 2rem;
+  color: #9ca3af;
+  border: 2px dashed #e5e7eb;
+  border-radius: 8px;
+}
+
+.loading-spinner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+}
+
+.spinner {
+  margin-bottom: 1rem;
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 900px) {
+  .config-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .column-item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .column-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+}

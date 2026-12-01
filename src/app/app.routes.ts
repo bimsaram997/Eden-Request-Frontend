@@ -55,6 +55,14 @@ export const routes: Routes = [
         path: 'extra-dirty-room-form',
         loadComponent: () => import('./modules/housekeeping/housekeeping-dashbaord/components/extra-dirty-room-form/extra-dirty-room-form.component').then(m => m.ExtraDirtyRoomFormComponent )
       },
+      {
+        path: 'form-configurator',
+        loadComponent: () => import('./modules/teamleader/components/formConfig/form-configurator/form-configurator.component').then(m => m.FormConfiguratorComponent)
+      },
+      {
+        path: 'shift-log-entry',
+        loadComponent: () => import('./modules/teamleader/components/formConfig/shift-log-entry/shift-log-entry.component').then(m => m.ShiftLogEntryComponent)
+      },
     ]
   },
   { path: '', redirectTo: 'login', pathMatch: 'full' },
